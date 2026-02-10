@@ -18,3 +18,6 @@ env/
 *.pdf
 reports/
 results.json
+
+# Data
+images/
