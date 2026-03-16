@@ -1,6 +1,7 @@
 import io
 import base64
 import json
+import os
 import requests
 from pathlib import Path
 from PIL import Image
@@ -8,6 +9,9 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import time
 import matplotlib.image as mpimg
+from dotenv import load_dotenv
+
+load_dotenv()
 # Import evaluation logic
 try:
     from evaluate import produce_full_report, get_labels_dict
@@ -19,8 +23,9 @@ except ImportError:
 MAX_IMAGE_SIZE = 1000
 
 # Ollama server (remote RTX 5090)
-OLLAMA_URL = "http://luke.nt.fh-koeln.de:11434/api/generate"
-MODEL_NAME = "llava:34b"
+OLLAMA_URL = os.getenv("OLLAMA_URL")
+OLLAMA_AUTH = (os.getenv("OLLAMA_USER", ""), os.getenv("OLLAMA_PASSWORD", ""))
+MODEL_NAME = os.getenv("MODEL_NAME", "llava:34b")
 
 PROMPT = """
 Analyze the image.
@@ -99,7 +104,7 @@ def classify_image(path: Path) -> dict:
             resp = requests.post(
                 OLLAMA_URL,
                 json=payload,
-                auth=("user", "43tcgH!we9"),
+                auth=OLLAMA_AUTH,
                 timeout=180 # 3 minute timeout
             )
             resp.raise_for_status()
