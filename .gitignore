@@ -21,3 +21,6 @@ results.json
 
 # Data
 images/
+
+# Environment / secrets
+.env

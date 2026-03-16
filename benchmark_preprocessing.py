@@ -1,8 +1,12 @@
 import time
 import io
 import base64
+import os
 from pathlib import Path
 from PIL import Image
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Constants
 MAX_IMAGE_SIZE = 1024
@@ -73,8 +77,9 @@ def main():
         import requests
         import json
         
-        OLLAMA_URL = "http://luke.nt.fh-koeln.de:11434/api/generate"
-        MODEL_NAME = "llava:34b"
+        OLLAMA_URL = os.getenv("OLLAMA_URL", "")
+        OLLAMA_AUTH = (os.getenv("OLLAMA_USER", ""), os.getenv("OLLAMA_PASSWORD", ""))
+        MODEL_NAME = os.getenv("MODEL_NAME", "llava:34b")
         PROMPT = "Describe this image in 5 words."
         
         print(f"  Sending request to {OLLAMA_URL}...")
@@ -87,7 +92,7 @@ def main():
                 "stream": False,
                 "options": {"temperature": 0.0}
             }
-             resp = requests.post(OLLAMA_URL, json=payload, auth=("user", "43tcgH!we9"), timeout=120)
+             resp = requests.post(OLLAMA_URL, json=payload, auth=OLLAMA_AUTH, timeout=120)
              resp.raise_for_status()
              req_end = time.time()
              print(f"  Result: {resp.json().get('response', '').strip()}")
@@ -110,7 +115,7 @@ def main():
                 "stream": False,
                 "options": {"temperature": 0.0}
             }
-             resp = requests.post(OLLAMA_URL, json=payload, auth=("user", "43tcgH!we9"), timeout=120)
+             resp = requests.post(OLLAMA_URL, json=payload, auth=OLLAMA_AUTH, timeout=120)
              resp.raise_for_status()
              req_end = time.time()
              print(f"  Result: {resp.json().get('response', '').strip()}")
